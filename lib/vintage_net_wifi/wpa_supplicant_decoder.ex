@@ -201,14 +201,9 @@ defmodule VintageNetWiFi.WPASupplicantDecoder do
 
   defp decode_kv_notification(event, rest) do
     info =
-      Regex.scan(~r(\w+=[\S*]+), rest)
-      |> Map.new(fn [str] ->
-        str = String.replace(str, "\'", "")
-        [key, val] = String.split(str, "=", parts: 2)
-
-        clean_val = val |> unquote_string() |> unescape_string()
-        {key, clean_val}
-      end)
+      ~r/(\w+)=("(?:\\.|[^"\\])*"|'[^']*'|\S+)/
+      |> Regex.scan(rest, capture: :all_but_first)
+      |> Map.new(fn [key, val] -> {key, val |> unquote_string() |> unescape_string()} end)
 
     case Map.pop(info, "bssid") do
       {nil, _original} -> {:event, event, info}
@@ -230,9 +225,7 @@ defmodule VintageNetWiFi.WPASupplicantDecoder do
     Enum.reduce(pairs, %{}, fn pair, acc ->
       case String.split(pair, "=", parts: 2) do
         [key, value] ->
-          clean_value = value |> String.trim_trailing() |> unescape_string()
-
-          Map.put(acc, key, clean_value)
+          Map.put(acc, key, unescape_string(value))
 
         _ ->
           # Skip
@@ -241,9 +234,12 @@ defmodule VintageNetWiFi.WPASupplicantDecoder do
     end)
   end
 
-  defp unquote_string(<<"\"", _::binary>> = msg), do: String.trim(msg, "\"")
-  defp unquote_string(<<"\'", _::binary>> = msg), do: String.trim(msg, "\'")
+  defp unquote_string(<<q, rest::binary>>) when q in [?", ?'],
+    do: String.replace_suffix(rest, <<q>>, "")
+
   defp unquote_string(other), do: other
+
+  @escapes %{?" => ?", ?\\ => ?\\, ?e => ?\e, ?n => ?\n, ?r => ?\r, ?t => ?\t}
 
   defp unescape_string(string) do
     unescape_string(string, [])
@@ -256,6 +252,10 @@ defmodule VintageNetWiFi.WPASupplicantDecoder do
   defp unescape_string(<<?\\, ?x, hex::binary-size(2), rest::binary>>, acc) do
     value = String.to_integer(hex, 16)
     unescape_string(rest, [value | acc])
+  end
+
+  defp unescape_string(<<?\\, char, rest::binary>>, acc) when is_map_key(@escapes, char) do
+    unescape_string(rest, [@escapes[char] | acc])
   end
 
   defp unescape_string(<<other, rest::binary>>, acc) do

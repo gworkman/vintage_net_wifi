@@ -336,7 +336,7 @@ defmodule VintageNetWiFi do
 
       {:error, reason} ->
         raise ArgumentError,
-              "Invalid WPA-PSK WiFi network for #{escape_string(ssid)}: #{inspect(reason)}"
+              "Invalid WPA-PSK WiFi network for #{inspect(ssid)}: #{inspect(reason)}"
     end
   end
 
@@ -351,7 +351,7 @@ defmodule VintageNetWiFi do
 
       {:error, reason} ->
         raise ArgumentError,
-              "Invalid WPA-PSK-SHA256 WiFi network for #{escape_string(ssid)}: #{inspect(reason)}"
+              "Invalid WPA-PSK-SHA256 WiFi network for #{inspect(ssid)}: #{inspect(reason)}"
     end
   end
 
@@ -710,8 +710,7 @@ defmodule VintageNetWiFi do
   end
 
   defp wifi_opt_to_config_string(_wifi, :ssid, ssid) do
-    process_ssid = ssid |> escape_string() |> do_wpa_supplicant_ssid_hack()
-    "ssid=#{process_ssid}"
+    "ssid=#{escape_string(ssid)}"
   end
 
   defp wifi_opt_to_config_string(_wifi, :bssid, bssid) do
@@ -1216,27 +1215,14 @@ defmodule VintageNetWiFi do
     System.monotonic_time(:millisecond)
   end
 
+  # wpa_supplicant doesn't unescape quoted strings
   defp escape_string(value) when is_binary(value) do
-    # Use inspect since the Elixir API that escapes non-printable characters is
-    # currently private.
-    inspect(value, binaries: :as_strings)
+    if value =~ ~r/\A[ !#-\[\]-~]*\z/ do
+      "\"#{value}\""
+    else
+      Base.encode16(value, case: :lower)
+    end
   end
-
-  defp do_wpa_supplicant_ssid_hack("\"" <> str) when byte_size(str) > 33 do
-    # Work around wpa_supplicant complaining about SSIDs that are too
-    # long when their unescaped length is greater than 32 characters
-    Logger.warning("Trimming unusual SSID to avoid wpa_supplicant issue. Check config.")
-    trimmed = binary_part(str, 0, 32) |> trim_orphan_backslash()
-    "\"" <> trimmed <> "\""
-  end
-
-  defp do_wpa_supplicant_ssid_hack(str), do: str
-
-  defp trim_orphan_backslash(<<s::30-bytes, second_last, ?\\>>) when second_last != ?\\ do
-    <<s::binary, second_last>>
-  end
-
-  defp trim_orphan_backslash(s), do: s
 
   @doc """
   Helper for checking whether a WiFi configuration has a network configured

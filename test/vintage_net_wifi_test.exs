@@ -2443,7 +2443,7 @@ defmodule VintageNetWiFiTest do
          country=00
          wps_cred_processing=1
          network={
-         ssid="\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0"
+         ssid=00000000000000000000000000
          key_mgmt=WPA-PSK
          mode=0
          psk=0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF
@@ -2508,7 +2508,7 @@ defmodule VintageNetWiFiTest do
          country=00
          wps_cred_processing=1
          network={
-         ssid="\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0"
+         ssid=000000000000000000000000000000000000000000000000000000000000
          key_mgmt=WPA-PSK
          mode=0
          psk=0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF
@@ -2569,7 +2569,7 @@ defmodule VintageNetWiFiTest do
          country=00
          wps_cred_processing=1
          network={
-         ssid="a\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0\\0"
+         ssid=61000000000000000000000000000000000000000000000000000000000000
          key_mgmt=WPA-PSK
          mode=0
          psk=0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF
