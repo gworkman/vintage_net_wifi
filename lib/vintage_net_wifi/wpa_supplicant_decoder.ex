@@ -341,6 +341,9 @@ defmodule VintageNetWiFi.WPASupplicantDecoder do
   defp parse_key_mgmt("EAP-SHA256" <> rest, flags),
     do: parse_key_mgmt(rest, [:eap_sha256 | flags])
 
+  defp parse_key_mgmt("EAP-SHA384" <> rest, flags),
+    do: parse_key_mgmt(rest, [:eap_sha384 | flags])
+
   defp parse_key_mgmt("EAP-SUITE-B-192" <> rest, flags),
     do: parse_key_mgmt(rest, [:eap_suite_b_192 | flags])
 
@@ -361,6 +364,12 @@ defmodule VintageNetWiFi.WPASupplicantDecoder do
 
   defp parse_key_mgmt("FT-FILS-SHA384" <> rest, flags),
     do: parse_key_mgmt(rest, [:ft_fils_sha384 | flags])
+
+  defp parse_key_mgmt("SAE-EXT-KEY" <> rest, flags),
+    do: parse_key_mgmt(rest, [:sae_ext_key | flags])
+
+  defp parse_key_mgmt("FT/SAE-EXT-KEY" <> rest, flags),
+    do: parse_key_mgmt(rest, [:ft_sae_ext_key | flags])
 
   defp parse_key_mgmt("None" <> rest, flags), do: parse_key_mgmt(rest, flags)
   defp parse_key_mgmt("EAP" <> rest, flags), do: parse_key_mgmt(rest, [:eap | flags])
