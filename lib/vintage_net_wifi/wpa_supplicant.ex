@@ -112,6 +112,8 @@ defmodule VintageNetWiFi.WPASupplicant do
       bssid_requester: nil
     }
 
+    update_current_access_point_property(state)
+
     {:ok, state, {:continue, :continue}}
   end
 
