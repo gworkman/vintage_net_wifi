@@ -112,6 +112,7 @@ defmodule VintageNetWiFi do
     :mesh_gate_announcements,
     :ieee80211w,
     :pairwise,
+    :group,
     :proto
   ]
 
@@ -657,6 +658,7 @@ defmodule VintageNetWiFi do
       into_config_string(wifi, :identity),
       into_config_string(wifi, :anonymous_identity),
       into_config_string(wifi, :password),
+      into_config_string(wifi, :proto),
       into_config_string(wifi, :pairwise),
       into_config_string(wifi, :group),
       into_config_string(wifi, :group_mgmt),
@@ -789,6 +791,10 @@ defmodule VintageNetWiFi do
 
   defp wifi_opt_to_config_string(_wifi, :phase2, value) do
     "phase2=#{escape_string(value)}"
+  end
+
+  defp wifi_opt_to_config_string(_wifi, :proto, value) do
+    "proto=#{value}"
   end
 
   defp wifi_opt_to_config_string(_wifi, :pairwise, value) do

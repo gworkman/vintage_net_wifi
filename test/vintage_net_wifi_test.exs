@@ -1130,6 +1130,7 @@ defmodule VintageNetWiFiTest do
          mode=0
          psk=F7C00EB4F1A1BF28F0C6D18C689DB6634FC85C894286A11DE979F2BA1C022988
          wpa_ptk_rekey=600
+         proto=WPA
          pairwise=TKIP
          }
          """}
@@ -1200,6 +1201,7 @@ defmodule VintageNetWiFiTest do
          priority=1
          mode=0
          identity="user@example.com"
+         proto=RSN
          pairwise=CCMP TKIP
          eap=TLS
          ca_cert="/etc/cert/ca.pem"
